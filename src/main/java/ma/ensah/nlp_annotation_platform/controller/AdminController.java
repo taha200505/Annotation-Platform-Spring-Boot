@@ -3,11 +3,11 @@ package ma.ensah.nlp_annotation_platform.controller;
 import ma.ensah.nlp_annotation_platform.dto.DatasetDTO;
 import ma.ensah.nlp_annotation_platform.dto.ModelMetricsDTO;
 import ma.ensah.nlp_annotation_platform.dto.UtilisateurDTO;
+import ma.ensah.nlp_annotation_platform.repository.AnnotationRepository;
 import ma.ensah.nlp_annotation_platform.service.AnnotationService;
 import ma.ensah.nlp_annotation_platform.service.DatasetService;
 import ma.ensah.nlp_annotation_platform.service.MachineLearningService;
 import ma.ensah.nlp_annotation_platform.service.UtilisateurService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -20,17 +20,23 @@ import java.util.List;
 @RequestMapping("/admin")
 public class AdminController {
 
-    @Autowired
-    private UtilisateurService utilisateurService;
+    private final UtilisateurService utilisateurService;
 
-    @Autowired
-    private DatasetService datasetService;
+    private final DatasetService datasetService;
 
-    @Autowired
-    private AnnotationService annotationService;
+    private final AnnotationService annotationService;
 
-    @Autowired
-    private MachineLearningService machineLearningService;
+    private final MachineLearningService machineLearningService;
+
+    private final AnnotationRepository annotationRepository;
+
+    public AdminController(UtilisateurService utilisateurService, DatasetService datasetService, AnnotationService annotationService, MachineLearningService machineLearningService,AnnotationRepository annotationRepository) {
+        this.utilisateurService = utilisateurService;
+        this.datasetService = datasetService;
+        this.annotationService = annotationService;
+        this.machineLearningService = machineLearningService;
+        this.annotationRepository=annotationRepository;
+    }
 
     // ==========================================
     // GESTION DES ANNOTATEURS
@@ -55,23 +61,8 @@ public class AdminController {
     // ==========================================
     // GESTION DES DATASETS & TACHES
     // ==========================================
-//    @GetMapping("/datasets")
-//    public String listeDatasets(Model model) {
-//        List<DatasetDTO> datasets = datasetService.getAllDatasets();
-//        List<UtilisateurDTO> annotateurs = utilisateurService.getAllAnnotateurs();
-//
-//        // Njibo l'count (Ila kan null n3tiwhom 0)
-//        int dCount = (datasets != null) ? datasets.size() : 0;
-//        int aCount = (annotateurs != null) ? annotateurs.size() : 0;
-//
-//        model.addAttribute("datasets", datasets);
-//        model.addAttribute("datasetsCount", dCount);
-//        model.addAttribute("annotateursCount", aCount);
-//
-//        return "admin/dashboard";
-//    }
 
-//    Afficher la liste des datasets
+    //    Afficher la liste des datasets
     @GetMapping("/datasets")
     public String listeDatasets(Model model) {
         List<DatasetDTO> datasets = datasetService.getAllDatasets();
@@ -81,6 +72,8 @@ public class AdminController {
         model.addAttribute("datasetsCount", datasets.size());
         model.addAttribute("annotateursCount", annotateurs.size());
 
+        long annotationsCount = annotationRepository.count();
+        model.addAttribute("annotationsCount", annotationsCount);
         return "admin/dashboard";
     }
 
@@ -122,5 +115,29 @@ public class AdminController {
     public String supprimerAnnotateur(@PathVariable Long id) {
         utilisateurService.supprimerAnnotateur(id);
         return "redirect:/admin/annotateurs"; // Recharger la page après suppression
+    }
+    // Traiter la suppression d'un dataset
+    @PostMapping("/datasets/delete/{id}")
+    public String supprimerDataset(@PathVariable Long id) {
+        datasetService.supprimerDataset(id);
+        return "redirect:/admin/dashboard"; // awla redirect:/admin/datasets 3la 7sab smiyt l'URL dyal page dyalk
+    }
+    @GetMapping("/dashboard")
+    public String afficherDashboard(Model model) {
+        // 1. Njbdou les listes
+        List<DatasetDTO> datasets = datasetService.getAllDatasets();
+        List<UtilisateurDTO> annotateurs = utilisateurService.getAllAnnotateurs();
+
+        // 2. N-siftou les variables l'HTML
+        model.addAttribute("datasets", datasets);
+        model.addAttribute("datasetsCount", datasets.size());
+        model.addAttribute("annotateursCount", annotateurs.size());
+
+        // 3. Calcul des annotations (B l'ajout li derna 9bel)
+        long annotationsCount = annotationRepository.count();
+        model.addAttribute("annotationsCount", annotationsCount);
+
+        // 4. Redirection vers le fichier templates/admin/dashboard.html
+        return "admin/dashboard";
     }
 }

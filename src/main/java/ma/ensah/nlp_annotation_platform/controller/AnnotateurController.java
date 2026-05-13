@@ -1,14 +1,11 @@
 package ma.ensah.nlp_annotation_platform.controller;
 
-import ma.ensah.nlp_annotation_platform.dto.AnnotationSubmitDTO;
 import ma.ensah.nlp_annotation_platform.entity.ClassePossible;
 import ma.ensah.nlp_annotation_platform.entity.CoupleTexte;
-import ma.ensah.nlp_annotation_platform.entity.Dataset;
 import ma.ensah.nlp_annotation_platform.entity.Utilisateur;
-import ma.ensah.nlp_annotation_platform.repository.DatasetRepository;
+// import ma.ensah.nlp_annotation_platform.repository.DatasetRepository;
 import ma.ensah.nlp_annotation_platform.repository.UtilisateurRepository;
 import ma.ensah.nlp_annotation_platform.service.AnnotationService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -21,14 +18,13 @@ import java.util.stream.Collectors;
 @RequestMapping("/annotateur")
 public class AnnotateurController {
 
-    @Autowired
-    private AnnotationService annotationService;
+    private final AnnotationService annotationService;
+    private final UtilisateurRepository utilisateurRepository;
 
-    @Autowired
-    private UtilisateurRepository utilisateurRepository;
-
-    @Autowired
-    private DatasetRepository datasetRepository;
+    public AnnotateurController(AnnotationService annotationService, UtilisateurRepository utilisateurRepository) {
+        this.annotationService = annotationService;
+        this.utilisateurRepository = utilisateurRepository;
+    }
 
     @GetMapping("/taches")
     public String listeTaches(Model model, Principal principal) {
@@ -72,12 +68,8 @@ public class AnnotateurController {
                                    @RequestParam("label") String label,
                                    Principal principal) {
         String login = principal.getName();
-        Utilisateur user = utilisateurRepository.findByLogin(login).orElse(null);
-
-        if (user != null) {
-            // 2. Sauvegarder f DB
-            annotationService.sauvegarderAnnotationSimplifiee(user.getId(), idTache, label);
-        }
+//        Utilisateur user = utilisateurRepository.findByLogin(login).orElse(null);
+        utilisateurRepository.findByLogin(login).ifPresent(user -> annotationService.sauvegarderAnnotationSimplifiee(user.getId(), idTache, label));
 
         // 3. Redirection : Spring ghadi y-3awed y-lancer GetMapping("/taches")
         // w ghadi y-l9a l'ID t-zad f DB, donc ghadi y-jbed l'texte li morah otomatik !

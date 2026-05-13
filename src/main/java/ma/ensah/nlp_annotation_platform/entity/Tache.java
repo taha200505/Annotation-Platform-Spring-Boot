@@ -33,8 +33,7 @@ public class Tache {
     @JoinColumn(name = "annotateur_id", nullable = false)
     private Annotateur annotateur; // Reference to the Annotator[cite: 2]
 
-    // Relation Many-to-Many entre Tache et CoupleTexte
-    @ManyToMany(fetch = FetchType.LAZY)
+    @ManyToMany(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
             name = "tache_couples",
             joinColumns = @JoinColumn(name = "tache_id"),

@@ -15,4 +15,6 @@ public interface DatasetService {
 
     // L'algorithme magique: Affecter les textes aux annotateurs (Chaque texte à 3 annotateurs)
     void affecterAnnotateurs(Long datasetId, List<Long> annotateurIds, LocalDate dateLimite);
+
+    void supprimerDataset(Long id);
 }

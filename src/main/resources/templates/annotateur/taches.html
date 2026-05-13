@@ -5,352 +5,101 @@
     <title>Espace Annotation | NLP Platform</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            font-family: 'DM Sans', sans-serif;
-            background: #f0f9ff;
-            color: #0c2340;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* ── HEADER ── */
-        header {
-            background: #fff;
-            border-bottom: 1px solid rgba(14,165,233,0.15);
-            padding: 13px 28px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 1px 12px rgba(14,165,233,0.08);
-            position: sticky;
-            top: 0;
-            z-index: 50;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .logo-icon {
-            width: 38px; height: 38px;
-            border-radius: 11px;
-            background: linear-gradient(135deg, #0ea5e9, #10b981);
-            display: flex; align-items: center; justify-content: center;
-        }
-
-        .logo-icon i { font-size: 19px; color: #fff; }
-
-        .logo-title {
-            font-family: 'Sora', sans-serif;
-            font-weight: 700;
-            font-size: 17px;
-            color: #0c2340;
-            letter-spacing: -0.3px;
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .user-badge {
-            display: flex; align-items: center; gap: 7px;
-            background: #e0f2fe;
-            border: 1px solid rgba(14,165,233,0.3);
-            border-radius: 999px;
-            padding: 6px 15px;
-            font-size: 13px;
-            color: #0369a1;
-        }
-
-        .user-badge i { font-size: 15px; }
-
-        .btn-logout {
-            display: flex; align-items: center; gap: 6px;
-            background: #fef2f2;
-            border: 1px solid rgba(239,68,68,0.28);
-            border-radius: 9px;
-            padding: 7px 15px;
-            font-size: 13px;
-            color: #dc2626;
-            font-family: 'DM Sans', sans-serif;
-            cursor: pointer;
-            transition: all 0.18s;
-            text-decoration: none;
-        }
-
-        .btn-logout:hover {
-            background: #fee2e2;
-            border-color: rgba(239,68,68,0.5);
-        }
-
-        .btn-logout i { font-size: 15px; }
-
-        /* ── MAIN ── */
-        main {
-            flex: 1;
-            padding: 40px 28px;
-            max-width: 940px;
-            margin: 0 auto;
-            width: 100%;
-        }
-
-        .section-top {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .badge {
-            font-family: 'Sora', sans-serif;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 2.5px;
-            text-transform: uppercase;
-            color: #059669;
-            background: #d1fae5;
-            border: 1px solid rgba(16,185,129,0.3);
-            border-radius: 999px;
-            padding: 4px 15px;
-            display: inline-block;
-            margin-bottom: 12px;
-        }
-
-        h2 {
-            font-family: 'Sora', sans-serif;
-            font-size: 27px;
-            font-weight: 700;
-            color: #0c2340;
-            letter-spacing: -0.5px;
-            margin-bottom: 24px;
-        }
-
-        .progress-label {
-            font-size: 12px;
-            color: #64748b;
-            text-align: right;
-            margin-bottom: 5px;
-        }
-
-        .progress-bar-wrap {
-            background: #e0f2fe;
-            border-radius: 999px;
-            height: 5px;
-            margin-bottom: 32px;
-            overflow: hidden;
-        }
-
-        .progress-bar-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #0ea5e9, #10b981);
-            border-radius: 999px;
-        }
-
-        /* ── TEXT CARDS ── */
-        .cards-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 18px;
-            margin-bottom: 26px;
-        }
-
-        @media (max-width: 600px) {
-            .cards-grid { grid-template-columns: 1fr; }
-        }
-
-        .text-card {
-            background: #fff;
-            border-radius: 16px;
-            padding: 24px 22px 20px;
-            position: relative;
-            box-shadow: 0 2px 16px rgba(14,165,233,0.09), 0 1px 4px rgba(0,0,0,0.04);
-        }
-
-        .card-label {
-            position: absolute;
-            top: -11px;
-            left: 15px;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            padding: 3px 13px;
-            border-radius: 999px;
-        }
-
-        .label-1 {
-            background: #e0f2fe;
-            color: #0369a1;
-            border: 1px solid rgba(14,165,233,0.35);
-        }
-
-        .label-2 {
-            background: #d1fae5;
-            color: #065f46;
-            border: 1px solid rgba(16,185,129,0.35);
-        }
-
-        .card-text {
-            font-size: 15px;
-            line-height: 1.78;
-            color: #1e3a5f;
-            margin-top: 8px;
-        }
-
-        /* ── DIVIDER ── */
-        .divider {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            color: #94a3b8;
-            font-size: 13px;
-            margin-bottom: 20px;
-        }
-
-        .divider::before, .divider::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(14,165,233,0.25), transparent);
-        }
-
-        .question-text {
-            font-size: 14px;
-            color: #475569;
-            text-align: center;
-            margin-bottom: 18px;
-        }
-
-        /* ── LABEL BUTTONS ── */
-        .buttons-wrap {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            justify-content: center;
-            padding: 20px 0 8px;
-        }
-
-        .label-btn {
-            background: #fff;
-            border: 1.5px solid rgba(14,165,233,0.35);
-            border-radius: 14px;
-            color: #0369a1;
-            padding: 14px 26px;
-            font-family: 'Sora', sans-serif;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 155px;
-            justify-content: center;
-            transition: all 0.2s ease;
-            box-shadow: 0 2px 8px rgba(14,165,233,0.07);
-        }
-
-        .label-btn:hover {
-            background: linear-gradient(135deg, #0ea5e9, #10b981);
-            border-color: transparent;
-            color: #fff;
-            transform: translateY(-3px);
-            box-shadow: 0 10px 28px rgba(14,165,233,0.25), 0 4px 12px rgba(16,185,129,0.15);
-        }
-
-        .label-btn:active { transform: scale(0.97); }
-        .label-btn i { font-size: 17px; opacity: 0.85; }
-
-        /* ── FOOTER NOTE ── */
-        .footer-note {
-            text-align: center;
-            margin-top: 30px;
-            font-size: 12px;
-            color: #94a3b8;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-        }
-
-        .footer-note i { font-size: 13px; color: #10b981; }
+        body { background-color: #f4f7f6; } /* Nafs background dyal admin */
     </style>
 </head>
-<body>
+<body class="font-sans leading-normal tracking-normal min-h-screen flex flex-col">
 
-<!-- HEADER -->
-<header>
-    <div class="logo">
-        <div class="logo-icon">
-            <i class="fas fa-brain"></i>
+<header class="bg-white shadow-sm border-b border-gray-100 px-8 py-4 flex justify-between items-center sticky top-0 z-50">
+    <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-md bg-blue-600 flex items-center justify-center text-white shadow-sm">
+            <i class="fas fa-brain text-xl"></i>
         </div>
-        <span class="logo-title">Workspace NLP</span>
+        <span class="font-bold text-lg text-slate-800 tracking-tight">Workspace NLP</span>
     </div>
 
-    <div class="header-right">
-        <div class="user-badge">
-            <i class="fas fa-user-circle"></i>
+    <div class="flex items-center gap-5">
+        <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-md px-4 py-2 text-slate-700 font-medium text-sm">
+            <i class="fas fa-user-circle text-slate-400 text-lg"></i>
             <span th:text="${username}">Annotateur</span>
         </div>
 
-        <form th:action="@{/logout}" method="post" style="margin:0;">
-            <button type="submit" class="btn-logout">
+        <form th:action="@{/logout}" method="post" class="m-0">
+            <button type="submit" class="flex items-center gap-2 text-slate-500 hover:text-red-600 hover:bg-red-50 px-3 py-2 rounded-md font-medium text-sm transition">
                 <i class="fas fa-sign-out-alt"></i> Quitter
             </button>
         </form>
     </div>
 </header>
 
-<!-- MAIN -->
-<main>
-    <div class="section-top">
-        <span class="badge">Tâche d'Annotation</span>
-        <h2>Analyse de Similarité Sémantique</h2>
-        <div class="progress-label">Progression</div>
-        <div class="progress-bar-wrap">
-            <div class="progress-bar-fill" style="width: 42%;"></div>
-        </div>
-    </div>
+<main class="flex-1 overflow-y-auto p-6 md:p-12 flex flex-col items-center">
+    <div class="w-full max-w-4xl">
 
-    <!-- Text Cards -->
-    <div class="cards-grid">
-        <div class="text-card">
-            <span class="card-label label-1">Texte 1</span>
-            <p class="card-text" th:text="${texte1}">Chargement du premier texte...</p>
-        </div>
-        <div class="text-card">
-            <span class="card-label label-2">Texte 2</span>
-            <p class="card-text" th:text="${texte2}">Chargement du deuxième texte...</p>
-        </div>
-    </div>
+        <div class="text-center mb-10">
+                <span class="inline-block bg-purple-100 text-purple-700 text-xs font-bold px-3 py-1 rounded border border-purple-200 uppercase tracking-widest mb-4">
+                    Tâche d'Annotation
+                </span>
+            <h2 class="text-2xl font-bold text-slate-800 mb-6">Analyse de Similarité Sémantique</h2>
 
-    <!-- Label Buttons -->
-    <div class="divider">Choisissez la classe</div>
-    <p class="question-text">Quelle est la relation sémantique entre ces deux textes ?</p>
+            <div class="max-w-md mx-auto">
+                <div class="flex justify-between text-xs text-slate-400 mb-2 font-bold uppercase tracking-wider">
+                    <span>Progression</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded h-1.5">
+                    <div class="bg-blue-500 h-1.5 rounded" style="width: 42%"></div>
+                </div>
+            </div>
+        </div>
 
-    <form th:action="@{/annotateur/annoter}" method="post">
-        <input type="hidden" name="idTache" th:value="${idTache}" />
-        <div class="buttons-wrap">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8 relative">
+                    <span class="absolute -top-3 left-6 bg-blue-50 text-blue-600 border border-blue-200 text-xs font-bold px-3 py-1 rounded uppercase tracking-wider">
+                        Texte 1
+                    </span>
+                <p class="text-slate-700 text-lg leading-relaxed mt-2" th:text="${texte1}">
+                    Chargement du premier texte...
+                </p>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8 relative mt-6 md:mt-0">
+                    <span class="absolute -top-3 left-6 bg-emerald-50 text-emerald-600 border border-emerald-200 text-xs font-bold px-3 py-1 rounded uppercase tracking-wider">
+                        Texte 2
+                    </span>
+                <p class="text-slate-700 text-lg leading-relaxed mt-2" th:text="${texte2}">
+                    Chargement du deuxième texte...
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4 my-8 max-w-xl mx-auto">
+            <div class="flex-1 h-px bg-slate-200"></div>
+            <span class="text-slate-400 font-bold text-xs uppercase tracking-widest">Action Requise</span>
+            <div class="flex-1 h-px bg-slate-200"></div>
+        </div>
+
+        <p class="text-center text-slate-600 mb-8 font-medium">
+            Quelle est la relation sémantique entre ces deux textes ?
+        </p>
+
+        <form th:action="@{/annotateur/annoter}" method="post" class="flex flex-wrap justify-center gap-4">
+            <input type="hidden" name="idTache" th:value="${idTache}" />
+
             <button th:each="lbl : ${labels}"
                     type="submit"
                     name="label"
                     th:value="${lbl}"
-                    class="label-btn">
-                <i class="fas fa-tag"></i>
+                    class="bg-white border border-slate-300 text-slate-700 hover:bg-purple-600 hover:text-white hover:border-purple-600 font-semibold text-sm py-3 px-8 rounded-md transition shadow-sm flex items-center gap-2 min-w-[160px] justify-center group">
+                <i class="fas fa-tag text-slate-400 group-hover:text-white transition-colors"></i>
                 <span th:text="${lbl}">Nom_Classe</span>
             </button>
-        </div>
-    </form>
+        </form>
 
-    <div class="footer-note">
-        <i class="fas fa-robot"></i>
-        Votre annotation entraîne notre modèle ML. Annotez avec soin.
+        <div class="mt-16 text-center text-xs font-medium text-slate-400 flex items-center justify-center gap-2">
+            <i class="fas fa-info-circle text-blue-400"></i>
+            Votre annotation entraîne directement le modèle Machine Learning.
+        </div>
+
     </div>
 </main>
 

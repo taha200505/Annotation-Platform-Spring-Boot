@@ -25,24 +25,29 @@ public class DatasetServiceImpl implements DatasetService {
     private final CoupleTexteRepository coupleTexteRepository;
     private final UtilisateurRepository utilisateurRepository;
     private final TacheRepository tacheRepository;
+    private final AnnotationRepository annotationRepository;
 
-    public DatasetServiceImpl(DatasetRepository datasetRepository, ClassePossibleRepository classePossibleRepository, CoupleTexteRepository coupleTexteRepository, UtilisateurRepository utilisateurRepository, TacheRepository tacheRepository) {
+    public DatasetServiceImpl(DatasetRepository datasetRepository, ClassePossibleRepository classePossibleRepository, CoupleTexteRepository coupleTexteRepository, UtilisateurRepository utilisateurRepository, TacheRepository tacheRepository,AnnotationRepository annotationRepository) {
         this.datasetRepository = datasetRepository;
         this.classePossibleRepository = classePossibleRepository;
         this.coupleTexteRepository = coupleTexteRepository;
         this.utilisateurRepository = utilisateurRepository;
         this.tacheRepository = tacheRepository;
+        this.annotationRepository=annotationRepository;
     }
 
     @Override
-    public DatasetDTO creerDataset(String nom, String description, List<String> classesPossibles, MultipartFile file) {
+    public DatasetDTO creerDataset(String nom, String description,
+                                   List<String> classesPossibles,
+                                   MultipartFile file) {
+
         // 1. Save the Dataset entity
         Dataset dataset = new Dataset();
         dataset.setNomDataset(nom);
         dataset.setDescription(description);
         dataset = datasetRepository.save(dataset);
 
-        // 2. Save the Possible Classes (Tags)
+        // 2. Save the possible classes (tags)
         for (String className : classesPossibles) {
             ClassePossible cp = new ClassePossible();
             cp.setIntituleClasse(className.trim());
@@ -50,34 +55,82 @@ public class DatasetServiceImpl implements DatasetService {
             classePossibleRepository.save(cp);
         }
 
-        // 3. Parse the CSV File and save Text Couples
-        // Assuming CSV format: "text1,text2" OR just "text1" for simple tasks
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
+        // ==========================================
+        // 3. Parse CSV and store everything in ONE LIST
+        // ==========================================
+        List<CoupleTexte> listeCouples = new ArrayList<>();
+        // <-- Added this list to collect all text pairs
+
+        try (BufferedReader br = new BufferedReader(
+                new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
+
             String line;
-            // Skip header if your CSV has one (optional)
-            // br.readLine();
 
             while ((line = br.readLine()) != null) {
-                String[] values = line.split(","); // Simplified CSV parsing
+
+                String[] values = line.split(",");
+
                 if (values.length > 0) {
+
                     CoupleTexte couple = new CoupleTexte();
+
                     couple.setText1(values[0].trim());
-                    // If it's a task with 2 texts (like Similarity or NLI)
+
                     if (values.length > 1) {
                         couple.setText2(values[1].trim());
                     }
+
                     couple.setDataset(dataset);
-                    coupleTexteRepository.save(couple);
+
+                    // Save the pair and ADD IT TO THE LIST
+                    listeCouples.add(coupleTexteRepository.save(couple));
                 }
             }
+
         } catch (Exception e) {
-            // Modification: Utilisation de notre exception avec BAD_REQUEST
-            throw new CustomResponseException("Erreur lors du traitement du fichier CSV: " + e.getMessage(), HttpStatus.BAD_REQUEST);
+
+            throw new CustomResponseException(
+                    "Error while processing CSV file: " + e.getMessage(),
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+
+        // ==========================================
+        // 4. CREATE THE TASK AUTOMATICALLY
+        // (This is the part you forgot!)
+        // ==========================================
+        List<Utilisateur> users = utilisateurRepository.findAll();
+
+        // Search for the first annotator in the database
+        Optional<Utilisateur> annotateurOpt = users.stream()
+                .filter(u -> u instanceof Annotateur)
+                .findFirst();
+
+        if (annotateurOpt.isPresent()) {
+
+            Tache nouvelleTache = new Tache();
+
+            nouvelleTache.setDataset(dataset);
+
+            nouvelleTache.setAnnotateur((Annotateur) annotateurOpt.get());
+
+            nouvelleTache.setDateLimite(LocalDate.now().plusDays(7));
+
+            // Assign the collected text pairs to the task
+            nouvelleTache.setCouplesAAnnoter(listeCouples);
+
+            // Save the task
+            // Hibernate will automatically save tache_couples
+            // because cascade was added
+            tacheRepository.save(nouvelleTache);
         }
 
         DatasetDTO dto = new DatasetDTO();
+
         dto.setId(dataset.getId());
+
         dto.setNomDataset(dataset.getNomDataset());
+
         return dto;
     }
 
@@ -146,5 +199,30 @@ public class DatasetServiceImpl implements DatasetService {
 
         // 5. Save all Tasks to the database
         tacheRepository.saveAll(annotateurTacheMap.values());
+    }
+
+    @Override
+    public void supprimerDataset(Long id) {
+        Dataset dataset = datasetRepository.findById(id)
+                .orElseThrow(() -> new CustomResponseException("Dataset introuvable", HttpStatus.NOT_FOUND));
+
+        // 1. SUPPRIMER LES ANNOTATIONS (L'origine de l'erreur)
+        // La methode findByCoupleTexteDatasetId  deja  en  AnnotationRepository
+        List<Annotation> annotations = annotationRepository.findByCoupleTexteDatasetId(id);
+        if (!annotations.isEmpty()) {
+            annotationRepository.deleteAll(annotations);
+        }
+        // 2. SUPPRIMER LES TACHES ET TACHE_COUPLES
+        List<Tache> taches = tacheRepository.findByDatasetId(id);
+        if (!taches.isEmpty()) {
+            // cette action peu supprimer hta les lignes de table intermediaire tache_couples
+            tacheRepository.deleteAll(taches);
+        }
+
+        // 3. SUPPRIMER LE DATASET
+        // Hibernate  supprimer le Dataset , CoupleTexte et ClassePossible
+        datasetRepository.delete(dataset);
+
+        System.out.println("DEBUG: Le dataset (ID: " + id + ") et toutes ses dpendances ont t supprims avec succs.");
     }
 }

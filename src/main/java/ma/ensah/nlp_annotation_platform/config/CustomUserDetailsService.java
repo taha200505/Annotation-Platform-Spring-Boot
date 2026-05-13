@@ -1,10 +1,9 @@
 package ma.ensah.nlp_annotation_platform.config;
 
 import jakarta.transaction.Transactional;
-import ma.ensah.nlp_annotation_platform.entity.Role;
 import ma.ensah.nlp_annotation_platform.entity.Utilisateur;
 import ma.ensah.nlp_annotation_platform.repository.UtilisateurRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
@@ -19,12 +18,15 @@ import java.util.stream.Collectors;
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
 
-    @Autowired
-    private UtilisateurRepository utilisateurRepository;
+    private final UtilisateurRepository utilisateurRepository;
+
+    public CustomUserDetailsService(UtilisateurRepository utilisateurRepository) {
+        this.utilisateurRepository = utilisateurRepository;
+    }
 
     @Override
     @Transactional
-    public UserDetails loadUserByUsername(String login) throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(@NonNull String login) throws UsernameNotFoundException {
         // Chercher l'utilisateur par son login
         Utilisateur utilisateur = utilisateurRepository.findByLogin(login)
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur introuvable avec le login : " + login));

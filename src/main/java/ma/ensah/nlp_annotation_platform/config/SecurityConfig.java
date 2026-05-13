@@ -1,6 +1,5 @@
 package ma.ensah.nlp_annotation_platform.config;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -15,11 +14,13 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    @Autowired
-    private CustomUserDetailsService customUserDetailsService;
+    private final CustomUserDetailsService customUserDetailsService;
+    private final CustomAuthenticationSuccessHandler successHandler;
 
-    @Autowired
-    private CustomAuthenticationSuccessHandler successHandler;
+    public SecurityConfig(CustomUserDetailsService customUserDetailsService, CustomAuthenticationSuccessHandler successHandler) {
+        this.customUserDetailsService = customUserDetailsService;
+        this.successHandler = successHandler;
+    }
 
     // 1. Définir le crypteur de mot de passe (Utilisé aussi dans UtilisateurServiceImpl)
     @Bean
@@ -29,7 +30,7 @@ public class SecurityConfig {
 
     // 2. Configuration des filtres de sécurité
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http) {
         http
                 .authorizeHttpRequests(auth -> auth
                         // Les fichiers statiques (CSS, JS, Images) sont accessibles à tout le monde
@@ -64,7 +65,7 @@ public class SecurityConfig {
 
     // 3. Lier notre CustomUserDetailsService et le PasswordEncoder
     @Bean
-    public AuthenticationManager authenticationManager(HttpSecurity http) throws Exception {
+    public AuthenticationManager authenticationManager(HttpSecurity http) {
         AuthenticationManagerBuilder builder = http.getSharedObject(AuthenticationManagerBuilder.class);
         builder
                 .userDetailsService(customUserDetailsService)
